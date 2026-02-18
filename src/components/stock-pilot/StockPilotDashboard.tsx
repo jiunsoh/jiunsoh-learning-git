@@ -16,23 +16,23 @@ import { Download, Rocket, BarChart2 } from 'lucide-react';
 
 export function StockPilotDashboard() {
   const [hqFile, setHqFile] = useState<File | null>(null);
-  const [retailFile, setRetailFile] = useState<File | null>(null);
+  const [ecommerceFile, setEcommerceFile] = useState<File | null>(null);
   
   const [hqHeaders, setHqHeaders] = useState<string[]>([]);
-  const [retailHeaders, setRetailHeaders] = useState<string[]>([]);
+  const [ecommerceHeaders, setEcommerceHeaders] = useState<string[]>([]);
 
   const [hqData, setHqData] = useState<StockItem[]>([]);
-  const [retailData, setRetailData] = useState<StockItem[]>([]);
+  const [ecommerceData, setEcommerceData] = useState<StockItem[]>([]);
 
   const [hqMapping, setHqMapping] = useState<Mappings>({ itemCode: '', qty: '', productName: '' });
-  const [retailMapping, setRetailMapping] = useState<Mappings>({ itemCode: '', qty: '', productName: '' });
+  const [ecommerceMapping, setEcommerceMapping] = useState<Mappings>({ itemCode: '', qty: '', productName: '' });
 
   const [threshold, setThreshold] = useState(2);
   const [processedData, setProcessedData] = useState<ProcessedItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleFile = async (file: File, type: 'hq' | 'retail') => {
+  const handleFile = async (file: File, type: 'hq' | 'ecommerce') => {
     setIsLoading(true);
     try {
       const data = await file.arrayBuffer();
@@ -49,10 +49,10 @@ export function StockPilotDashboard() {
         setHqHeaders(headers);
         setHqMapping({ itemCode: '', qty: '', productName: '' });
       } else {
-        setRetailFile(file);
-        setRetailData(json);
-        setRetailHeaders(headers);
-        setRetailMapping({ itemCode: '', qty: '', productName: '' });
+        setEcommerceFile(file);
+        setEcommerceData(json);
+        setEcommerceHeaders(headers);
+        setEcommerceMapping({ itemCode: '', qty: '', productName: '' });
       }
       setProcessedData(null);
     } catch (error) {
@@ -70,7 +70,7 @@ export function StockPilotDashboard() {
     setIsLoading(true);
     setTimeout(() => {
       try {
-        const result = processStockData(hqData, retailData, hqMapping, retailMapping, threshold);
+        const result = processStockData(hqData, ecommerceData, hqMapping, ecommerceMapping, threshold);
         setProcessedData(result);
         toast({
           title: 'Success!',
@@ -92,20 +92,20 @@ export function StockPilotDashboard() {
     if (!processedData) return;
     const worksheet = XLSX.utils.json_to_sheet(processedData);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Stock Suggestions');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'StockPilot_Suggestions.xlsx');
     XLSX.writeFile(workbook, 'StockPilot_Suggestions.xlsx');
   };
 
   const isProcessable = useMemo(() => {
     return (
       hqFile &&
-      retailFile &&
+      ecommerceFile &&
       hqMapping.itemCode &&
       hqMapping.qty &&
-      retailMapping.itemCode &&
-      retailMapping.qty
+      ecommerceMapping.itemCode &&
+      ecommerceMapping.qty
     );
-  }, [hqFile, retailFile, hqMapping, retailMapping]);
+  }, [hqFile, ecommerceFile, hqMapping, ecommerceMapping]);
 
   return (
     <div className="max-w-screen-xl mx-auto p-4 sm:p-6 lg:p-8">
@@ -115,7 +115,7 @@ export function StockPilotDashboard() {
           StockPilot
         </h1>
         <p className="text-muted-foreground mt-3 text-lg">
-          Balance your stock between HQ and Retail with smart suggestions.
+          Balance your stock between HQ and Ecommerce with smart suggestions.
         </p>
       </header>
 
@@ -137,11 +137,11 @@ export function StockPilotDashboard() {
             </div>
             
             <div className="space-y-4">
-              <FileUpload label="Retail Stock File" file={retailFile} onFileSelect={(f) => handleFile(f, 'retail')} onClear={() => { setRetailFile(null); setRetailHeaders([]); setRetailData([]); setRetailMapping({ itemCode: '', qty: '', productName: '' }) }} />
-              {retailHeaders.length > 0 && (
+              <FileUpload label="Ecommerce Stock File" file={ecommerceFile} onFileSelect={(f) => handleFile(f, 'ecommerce')} onClear={() => { setEcommerceFile(null); setEcommerceHeaders([]); setEcommerceData([]); setEcommerceMapping({ itemCode: '', qty: '', productName: '' }) }} />
+              {ecommerceHeaders.length > 0 && (
                 <div className="space-y-3 p-4 border rounded-md bg-secondary/30">
-                  <h4 className="font-semibold text-sm">Retail Column Mapping</h4>
-                  <ColumnMapper headers={retailHeaders} mapping={retailMapping} setMapping={setRetailMapping} />
+                  <h4 className="font-semibold text-sm">Ecommerce Column Mapping</h4>
+                  <ColumnMapper headers={ecommerceHeaders} mapping={ecommerceMapping} setMapping={setEcommerceMapping} />
                 </div>
               )}
             </div>
@@ -191,7 +191,7 @@ export function StockPilotDashboard() {
                  <div className="flex flex-col items-center justify-center text-center h-96 rounded-lg border-2 border-dashed">
                     <BarChart2 className="h-16 w-16 text-muted-foreground/50 mb-4" />
                     <h3 className="text-xl font-semibold">Ready for Analysis</h3>
-                    <p className="text-muted-foreground mt-2 max-w-sm">Upload your HQ and Retail stock files, map the columns, and click 'Generate Suggestions' to see the results here.</p>
+                    <p className="text-muted-foreground mt-2 max-w-sm">Upload your HQ and Ecommerce stock files, map the columns, and click 'Generate Suggestions' to see the results here.</p>
                  </div>
               )}
               {processedData && <DataTable data={processedData} />}

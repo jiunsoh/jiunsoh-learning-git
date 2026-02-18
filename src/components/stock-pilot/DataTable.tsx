@@ -11,13 +11,13 @@ interface DataTableProps {
 }
 
 const actionStyles = {
-  'Restock Retail': 'bg-green-100 dark:bg-green-900/50',
+  'Restock Ecommerce': 'bg-green-100 dark:bg-green-900/50',
   'Return to HQ': 'bg-orange-100 dark:bg-orange-900/50',
   'Balanced': '',
 };
 
 const actionIcons = {
-    'Restock Retail': <PackagePlus className="h-5 w-5 text-green-600 dark:text-green-400" />,
+    'Restock Ecommerce': <PackagePlus className="h-5 w-5 text-green-600 dark:text-green-400" />,
     'Return to HQ': <PackageMinus className="h-5 w-5 text-orange-600 dark:text-orange-400" />,
     'Balanced': <CheckCircle2 className="h-5 w-5 text-gray-500 dark:text-gray-400" />,
 }
@@ -38,7 +38,7 @@ export function DataTable({ data }: DataTableProps) {
             <TableHead>Item Code</TableHead>
             <TableHead>Product Name</TableHead>
             <TableHead className="text-center">HQ Qty</TableHead>
-            <TableHead className="text-center">Retail Qty</TableHead>
+            <TableHead className="text-center">Ecommerce Qty</TableHead>
             <TableHead>Suggestion</TableHead>
             <TableHead className="text-right">Amount to Move</TableHead>
           </TableRow>
@@ -49,7 +49,7 @@ export function DataTable({ data }: DataTableProps) {
               <TableCell className="font-medium">{item['Item Code']}</TableCell>
               <TableCell>{item['Product Name']}</TableCell>
               <TableCell className="text-center">{item['HQ Qty']}</TableCell>
-              <TableCell className="text-center">{item['Retail Qty']}</TableCell>
+              <TableCell className="text-center">{item['Ecommerce Qty']}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
                     {actionIcons[item['Action Suggestion']]}

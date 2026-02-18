@@ -10,19 +10,19 @@ export interface ProcessedItem {
   'Item Code': string;
   'Product Name': string;
   'HQ Qty': number;
-  'Retail Qty': number;
-  'Action Suggestion': 'Restock Retail' | 'Return to HQ' | 'Balanced';
+  'Ecommerce Qty': number;
+  'Action Suggestion': 'Restock Ecommerce' | 'Return to HQ' | 'Balanced';
   'Amount to Move': number;
 }
 
 export function processStockData(
   hqData: StockItem[],
-  retailData: StockItem[],
+  ecommerceData: StockItem[],
   hqMapping: Mappings,
-  retailMapping: Mappings,
+  ecommerceMapping: Mappings,
   threshold: number
 ): ProcessedItem[] {
-  const mergedData: Map<string, { hqQty: number; retailQty: number; productName: string }> = new Map();
+  const mergedData: Map<string, { hqQty: number; ecommerceQty: number; productName: string }> = new Map();
 
   const itemNames = new Map<string, string>();
 
@@ -36,11 +36,11 @@ export function processStockData(
     }
   }
 
-  if (retailMapping.productName) {
-    for (const item of retailData) {
-      const itemCode = String(item[retailMapping.itemCode]);
+  if (ecommerceMapping.productName) {
+    for (const item of ecommerceData) {
+      const itemCode = String(item[ecommerceMapping.itemCode]);
       if (itemCode && !itemNames.has(itemCode)) {
-        const productName = String(item[retailMapping.productName]);
+        const productName = String(item[ecommerceMapping.productName]);
         if (productName) {
           itemNames.set(itemCode, productName);
         }
@@ -56,23 +56,23 @@ export function processStockData(
       qty = 0;
     }
     if (itemCode) {
-      mergedData.set(itemCode, { hqQty: qty, retailQty: 0, productName: itemNames.get(itemCode) || 'N/A' });
+      mergedData.set(itemCode, { hqQty: qty, ecommerceQty: 0, productName: itemNames.get(itemCode) || 'N/A' });
     }
   });
 
-  retailData.forEach((item) => {
-    const itemCode = String(item[retailMapping.itemCode]);
-    let qty = Number(item[retailMapping.qty]);
+  ecommerceData.forEach((item) => {
+    const itemCode = String(item[ecommerceMapping.itemCode]);
+    let qty = Number(item[ecommerceMapping.qty]);
     if (isNaN(qty)) {
       qty = 0;
     }
     if (itemCode) {
       if (mergedData.has(itemCode)) {
         const existing = mergedData.get(itemCode)!;
-        existing.retailQty = qty;
+        existing.ecommerceQty = qty;
         mergedData.set(itemCode, existing);
       } else {
-        mergedData.set(itemCode, { hqQty: 0, retailQty: qty, productName: itemNames.get(itemCode) || 'N/A' });
+        mergedData.set(itemCode, { hqQty: 0, ecommerceQty: qty, productName: itemNames.get(itemCode) || 'N/A' });
       }
     }
   });
@@ -80,21 +80,21 @@ export function processStockData(
 
   const results: ProcessedItem[] = [];
 
-  mergedData.forEach(({ hqQty, retailQty, productName }, itemCode) => {
-    let action: 'Restock Retail' | 'Return to HQ' | 'Balanced' = 'Balanced';
+  mergedData.forEach(({ hqQty, ecommerceQty, productName }, itemCode) => {
+    let action: 'Restock Ecommerce' | 'Return to HQ' | 'Balanced' = 'Balanced';
     let amountToMove = 0;
 
-    // Rule 1: Restock Retail
-    if (retailQty <= threshold && hqQty > 0) {
-      action = 'Restock Retail';
-      const required = threshold - retailQty + 1; // Amount to get just above threshold
+    // Rule 1: Restock Ecommerce
+    if (ecommerceQty <= threshold && hqQty > 0) {
+      action = 'Restock Ecommerce';
+      const required = threshold - ecommerceQty + 1; // Amount to get just above threshold
       amountToMove = Math.min(hqQty, required);
     } 
-    // Rule 2: Return to HQ (interpreted as Retail having surplus and HQ being empty)
-    else if (retailQty > threshold && hqQty === 0) {
+    // Rule 2: Return to HQ (interpreted as Ecommerce having surplus and HQ being empty)
+    else if (ecommerceQty > threshold && hqQty === 0) {
       action = 'Return to HQ';
       // Suggest returning half of the surplus stock
-      const surplus = retailQty - threshold;
+      const surplus = ecommerceQty - threshold;
       amountToMove = Math.floor(surplus / 2);
     }
 
@@ -102,7 +102,7 @@ export function processStockData(
       'Item Code': itemCode,
       'Product Name': productName,
       'HQ Qty': hqQty,
-      'Retail Qty': retailQty,
+      'Ecommerce Qty': ecommerceQty,
       'Action Suggestion': action,
       'Amount to Move': amountToMove,
     });
@@ -112,8 +112,8 @@ export function processStockData(
     if (a['Action Suggestion'] === b['Action Suggestion']) {
         return 0;
     }
-    if (a['Action Suggestion'] === 'Restock Retail') return -1;
-    if (b['Action Suggestion'] === 'Restock Retail') return 1;
+    if (a['Action Suggestion'] === 'Restock Ecommerce') return -1;
+    if (b['Action Suggestion'] === 'Restock Ecommerce') return 1;
     if (a['Action Suggestion'] === 'Return to HQ') return -1;
     if (b['Action Suggestion'] === 'Return to HQ') return 1;
     return 0;

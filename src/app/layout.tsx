@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
   title: 'StockPilot',
-  description: 'Balance your stock between HQ and Retail with smart suggestions.',
+  description: 'Balance your stock between HQ and Ecommerce with smart suggestions.',
 };
 
 export default function RootLayout({
