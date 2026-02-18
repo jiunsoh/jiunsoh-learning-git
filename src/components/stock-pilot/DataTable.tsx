@@ -36,6 +36,7 @@ export function DataTable({ data }: DataTableProps) {
         <TableHeader className="sticky top-0 bg-card z-10">
           <TableRow>
             <TableHead>Item Code</TableHead>
+            <TableHead>Product Name</TableHead>
             <TableHead className="text-center">HQ Qty</TableHead>
             <TableHead className="text-center">Retail Qty</TableHead>
             <TableHead>Suggestion</TableHead>
@@ -46,6 +47,7 @@ export function DataTable({ data }: DataTableProps) {
           {data.map((item, index) => (
             <TableRow key={index} className={cn(actionStyles[item['Action Suggestion']])}>
               <TableCell className="font-medium">{item['Item Code']}</TableCell>
+              <TableCell>{item['Product Name']}</TableCell>
               <TableCell className="text-center">{item['HQ Qty']}</TableCell>
               <TableCell className="text-center">{item['Retail Qty']}</TableCell>
               <TableCell>

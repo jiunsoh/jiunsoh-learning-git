@@ -24,8 +24,8 @@ export function StockPilotDashboard() {
   const [hqData, setHqData] = useState<StockItem[]>([]);
   const [retailData, setRetailData] = useState<StockItem[]>([]);
 
-  const [hqMapping, setHqMapping] = useState<Mappings>({ itemCode: '', qty: '' });
-  const [retailMapping, setRetailMapping] = useState<Mappings>({ itemCode: '', qty: '' });
+  const [hqMapping, setHqMapping] = useState<Mappings>({ itemCode: '', qty: '', productName: '' });
+  const [retailMapping, setRetailMapping] = useState<Mappings>({ itemCode: '', qty: '', productName: '' });
 
   const [threshold, setThreshold] = useState(2);
   const [processedData, setProcessedData] = useState<ProcessedItem[] | null>(null);
@@ -47,12 +47,12 @@ export function StockPilotDashboard() {
         setHqFile(file);
         setHqData(json);
         setHqHeaders(headers);
-        setHqMapping({ itemCode: '', qty: '' });
+        setHqMapping({ itemCode: '', qty: '', productName: '' });
       } else {
         setRetailFile(file);
         setRetailData(json);
         setRetailHeaders(headers);
-        setRetailMapping({ itemCode: '', qty: '' });
+        setRetailMapping({ itemCode: '', qty: '', productName: '' });
       }
       setProcessedData(null);
     } catch (error) {
@@ -127,7 +127,7 @@ export function StockPilotDashboard() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-4">
-              <FileUpload label="HQ Stock File" file={hqFile} onFileSelect={(f) => handleFile(f, 'hq')} onClear={() => { setHqFile(null); setHqHeaders([]); setHqData([]); }} />
+              <FileUpload label="HQ Stock File" file={hqFile} onFileSelect={(f) => handleFile(f, 'hq')} onClear={() => { setHqFile(null); setHqHeaders([]); setHqData([]); setHqMapping({ itemCode: '', qty: '', productName: '' }) }} />
               {hqHeaders.length > 0 && (
                 <div className="space-y-3 p-4 border rounded-md bg-secondary/30">
                   <h4 className="font-semibold text-sm">HQ Column Mapping</h4>
@@ -137,7 +137,7 @@ export function StockPilotDashboard() {
             </div>
             
             <div className="space-y-4">
-              <FileUpload label="Retail Stock File" file={retailFile} onFileSelect={(f) => handleFile(f, 'retail')} onClear={() => { setRetailFile(null); setRetailHeaders([]); setRetailData([]); }} />
+              <FileUpload label="Retail Stock File" file={retailFile} onFileSelect={(f) => handleFile(f, 'retail')} onClear={() => { setRetailFile(null); setRetailHeaders([]); setRetailData([]); setRetailMapping({ itemCode: '', qty: '', productName: '' }) }} />
               {retailHeaders.length > 0 && (
                 <div className="space-y-3 p-4 border rounded-md bg-secondary/30">
                   <h4 className="font-semibold text-sm">Retail Column Mapping</h4>
@@ -217,6 +217,15 @@ const ColumnMapper = ({ headers, mapping, setMapping }: { headers: string[], map
     <div>
       <Label className="text-xs">Quantity Column</Label>
       <Select value={mapping.qty} onValueChange={(value) => setMapping({ ...mapping, qty: value })}>
+        <SelectTrigger><SelectValue placeholder="Select column" /></SelectTrigger>
+        <SelectContent>
+          {headers.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+    <div>
+      <Label className="text-xs">Product Name Column (Optional)</Label>
+      <Select value={mapping.productName} onValueChange={(value) => setMapping({ ...mapping, productName: value })}>
         <SelectTrigger><SelectValue placeholder="Select column" /></SelectTrigger>
         <SelectContent>
           {headers.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}

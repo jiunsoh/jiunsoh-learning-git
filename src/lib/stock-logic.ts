@@ -3,10 +3,12 @@ export type StockItem = { [key: string]: string | number };
 export interface Mappings {
   itemCode: string;
   qty: string;
+  productName?: string;
 }
 
 export interface ProcessedItem {
   'Item Code': string;
+  'Product Name': string;
   'HQ Qty': number;
   'Retail Qty': number;
   'Action Suggestion': 'Restock Retail' | 'Return to HQ' | 'Balanced';
@@ -20,21 +22,46 @@ export function processStockData(
   retailMapping: Mappings,
   threshold: number
 ): ProcessedItem[] {
-  const mergedData: Map<string, { hqQty: number; retailQty: number }> = new Map();
+  const mergedData: Map<string, { hqQty: number; retailQty: number; productName: string }> = new Map();
+
+  const itemNames = new Map<string, string>();
+
+  if (hqMapping.productName) {
+    for (const item of hqData) {
+      const itemCode = String(item[hqMapping.itemCode]);
+      const productName = String(item[hqMapping.productName]);
+      if (itemCode && productName) {
+        itemNames.set(itemCode, productName);
+      }
+    }
+  }
+
+  if (retailMapping.productName) {
+    for (const item of retailData) {
+      const itemCode = String(item[retailMapping.itemCode]);
+      if (itemCode && !itemNames.has(itemCode)) {
+        const productName = String(item[retailMapping.productName]);
+        if (productName) {
+          itemNames.set(itemCode, productName);
+        }
+      }
+    }
+  }
+
 
   hqData.forEach((item) => {
-    const itemCode = item[hqMapping.itemCode] as string;
+    const itemCode = String(item[hqMapping.itemCode]);
     let qty = Number(item[hqMapping.qty]);
     if (isNaN(qty) || qty < 0) {
       qty = 0;
     }
     if (itemCode) {
-      mergedData.set(itemCode, { hqQty: qty, retailQty: 0 });
+      mergedData.set(itemCode, { hqQty: qty, retailQty: 0, productName: itemNames.get(itemCode) || 'N/A' });
     }
   });
 
   retailData.forEach((item) => {
-    const itemCode = item[retailMapping.itemCode] as string;
+    const itemCode = String(item[retailMapping.itemCode]);
     let qty = Number(item[retailMapping.qty]);
     if (isNaN(qty)) {
       qty = 0;
@@ -45,14 +72,15 @@ export function processStockData(
         existing.retailQty = qty;
         mergedData.set(itemCode, existing);
       } else {
-        mergedData.set(itemCode, { hqQty: 0, retailQty: qty });
+        mergedData.set(itemCode, { hqQty: 0, retailQty: qty, productName: itemNames.get(itemCode) || 'N/A' });
       }
     }
   });
 
+
   const results: ProcessedItem[] = [];
 
-  mergedData.forEach(({ hqQty, retailQty }, itemCode) => {
+  mergedData.forEach(({ hqQty, retailQty, productName }, itemCode) => {
     let action: 'Restock Retail' | 'Return to HQ' | 'Balanced' = 'Balanced';
     let amountToMove = 0;
 
@@ -72,6 +100,7 @@ export function processStockData(
 
     results.push({
       'Item Code': itemCode,
+      'Product Name': productName,
       'HQ Qty': hqQty,
       'Retail Qty': retailQty,
       'Action Suggestion': action,
